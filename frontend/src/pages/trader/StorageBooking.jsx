@@ -32,5 +32,4 @@ function StorageBooking() {
            </div>
     );
 }
-
 export default StorageBooking;

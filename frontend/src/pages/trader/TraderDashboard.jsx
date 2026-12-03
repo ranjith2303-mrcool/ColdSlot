@@ -8,5 +8,4 @@ function TraderDashboard(){
         </>
     );
 }
-
 export default TraderDashboard;

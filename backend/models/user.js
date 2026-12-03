@@ -6,4 +6,5 @@ const userSchema=new mongoose.Schema({
     age: Number,
     role: String
 });
+
 module.exports=mongoose.model("User", userSchema);

@@ -16,4 +16,5 @@ function TraderLayout() {
         </div>
     );
 }
+
 export default TraderLayout;

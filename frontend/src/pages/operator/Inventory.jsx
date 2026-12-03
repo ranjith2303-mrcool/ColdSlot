@@ -6,5 +6,4 @@ function Inventory() {
         </div>
     );
 }
-
 export default Inventory;

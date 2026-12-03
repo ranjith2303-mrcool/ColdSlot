@@ -6,5 +6,4 @@ function MyLots() {
         </div>
     );
 }
-
 export default MyLots;

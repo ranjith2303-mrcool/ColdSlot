@@ -6,4 +6,5 @@ function LotsOverview() {
         </div>
     );
 }   
+
 export default LotsOverview;

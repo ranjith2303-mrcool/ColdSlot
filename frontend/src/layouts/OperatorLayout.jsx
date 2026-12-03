@@ -15,4 +15,5 @@ function OpreatorLayout () {
         </div>
     );
 }
+
 export default OpreatorLayout;

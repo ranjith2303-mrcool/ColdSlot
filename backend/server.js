@@ -14,4 +14,4 @@ app.use("/api/users", userRoutes);
 app.listen(5001,()=>{
     console.log("Server is running on port 5001")
     console.log("operation success")
-})
+ })

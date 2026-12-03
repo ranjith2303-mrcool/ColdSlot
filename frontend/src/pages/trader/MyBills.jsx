@@ -6,5 +6,4 @@ function MyBills() {
         </div>
     );
 }
-
 export default MyBills;

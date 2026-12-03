@@ -6,5 +6,4 @@ function ExportWithdrwal() {
         </div>
     );
 }
-
 export default ExportWithdrwal;

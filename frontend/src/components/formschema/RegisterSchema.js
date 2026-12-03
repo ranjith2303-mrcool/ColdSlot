@@ -5,4 +5,4 @@ export const RegisterSchema=z.object({
    password:z.string().min(8,"Password must contain at least 8 characters"),
    age:z.coerce.number().min(18,"Age should be at least 18"),
    role:z.enum(["trader","operator"]),
- });
+  });

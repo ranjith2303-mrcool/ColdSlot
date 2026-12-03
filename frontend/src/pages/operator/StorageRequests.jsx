@@ -6,5 +6,4 @@ function StorageRequests() {
         </div>
     );
 }
-
 export default StorageRequests;
