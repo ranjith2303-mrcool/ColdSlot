@@ -15,4 +15,5 @@ const roleMiddleware = (...allowedRoles) => {
         next();
     };
 };
+
 module.exports = roleMiddleware;
