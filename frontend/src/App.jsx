@@ -2,6 +2,7 @@ import './App.css'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Profile from './pages/Profile'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import OperatorDashboard from './pages/operator/OperatorDashboard'
 import TraderDashboard from './pages/trader/TraderDashboard'
@@ -19,6 +20,7 @@ function App() {
         <Route path="/trader" element={<TraderDashboard />} />
         <Route path="/myLots" element={<MyLots />} />
         <Route path="/storageBookings" element={<StorageBooking />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   )
