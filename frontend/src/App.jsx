@@ -10,6 +10,7 @@ import MyLots from './pages/trader/MyLots'
 import StorageBooking from './pages/trader/StorageBooking'
 function App() {
   return (
+
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
