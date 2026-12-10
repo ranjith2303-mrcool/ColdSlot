@@ -5,11 +5,17 @@ const {
     getAllLots,
     getMyLots,
     getLotById,
-    updateLot
+    updateLot,
+    deleteLot
 } = require("../controller/lotController");
-router.post("/", createLot);
-router.get("/", getAllLots);
-router.get("/my-lots", getMyLots);
-router.get("/:id", getLotById);
-router.put("/:id", updateLot);
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
+
+router.post("/", authMiddleware, createLot);
+router.get("/", authMiddleware, roleMiddleware("admin", "operator"), getAllLots);
+router.get("/my-lots", authMiddleware, getMyLots);
+router.get("/:id", authMiddleware, getLotById);
+router.put("/:id", authMiddleware, updateLot);
+router.delete("/:id", authMiddleware, deleteLot);
+
 module.exports = router;

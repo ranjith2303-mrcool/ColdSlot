@@ -1,48 +1,118 @@
+import { useState } from "react";
 import { LoginSchema } from "../components/formschema/LoginSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import API from "../components/api";
+import { useAuth } from "../context/useAuth";
+import { getDashboardPath } from "../utils/authHelpers";
+
 function Login() {
-  const navigate=useNavigate();
-  const location=useLocation();
-  const registeredData=location.state;
-  const {register,handleSubmit,formState:{errors},}=useForm({
-    resolver: zodResolver(LoginSchema),
-    defaultValues:{
-      email:registeredData?.email||"",
-    },
-  });
-  async function onSubmit(data){
-    try{
-      const response = await API.post("/api/users/login",data);
-      console.log(response.data);
-      alert("Login Success");
-      if(response.data.user.role === "trader"){
-        navigate("/trader");
-      }else if(response.data.user.role==="operator"){
-        navigate("/operator");
-      }
-    }catch(error){
-      alert(error.response?.data?.message||"Login Failed");
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+    const [errorMsg, setErrorMsg] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const registeredEmail = location.state?.email || "";
+    const successBanner = location.state?.message || "";
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors }
+    } = useForm({
+        resolver: zodResolver(LoginSchema),
+        defaultValues: {
+            email: registeredEmail
+        }
+    });
+
+    async function onSubmit(data) {
+        setErrorMsg("");
+        setLoading(true);
+        try {
+            const response = await API.post("/api/users/login", data);
+            const { token, user } = response.data;
+            login(token, user);
+            navigate(getDashboardPath(user.role), { replace: true });
+        } catch (error) {
+            setErrorMsg(error.response?.data?.message || "Login failed. Please check your credentials.");
+        } finally {
+            setLoading(false);
+        }
     }
-  }
-  return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
-        <h2 className="mb-6 text-center text-2xl font-bold text-gray-800"> Login</h2>
-        <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">Email</label>
-        <input id="email" type="email" placeholder="Enter your email" {...register("email")} className="mb-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"/>
-        <p className="mb-4 text-sm text-red-500">{errors.email?.message}</p>
-        <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700"> Password </label>
-        <input id="password" type="password" placeholder="Enter your password" {...register("password")} className="mb-1 w-full rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"/>
-        <p className="mb-4 text-sm text-red-500">{errors.password?.message}</p>
-        <button type="submit" className="w-full rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">Login</button>
-      </div>
-    </form>
-  );
+
+    return (
+        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 px-4 py-10">
+            <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+                <div className="mb-6 text-center">
+                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-lg font-bold text-white">
+                        CS
+                    </div>
+                    <h2 className="text-2xl font-bold text-slate-900">Sign in to ColdSlot</h2>
+                    <p className="mt-1 text-sm text-slate-500">Cold Storage Management System</p>
+                </div>
+
+                {successBanner && (
+                    <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                        {successBanner}
+                    </div>
+                )}
+
+                {errorMsg && (
+                    <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {errorMsg}
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <div>
+                        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+                            Email
+                        </label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="you@example.com"
+                            {...register("email")}
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+                        />
+                        {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+                    </div>
+
+                    <div>
+                        <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                            Password
+                        </label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            {...register("password")}
+                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+                        />
+                        {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                        {loading ? "Signing in..." : "Sign In"}
+                    </button>
+                </form>
+
+                <p className="mt-6 text-center text-sm text-slate-600">
+                    Don&apos;t have an account?{" "}
+                    <Link to="/register" className="font-semibold text-emerald-600 hover:underline">
+                        Create an account
+                    </Link>
+                </p>
+            </div>
+        </div>
+    );
 }
 
 export default Login;

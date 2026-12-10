@@ -1,12 +1,26 @@
 const { rateLimit } = require("express-rate-limit");
-const ratelimitMiddleware=rateLimit({
-    windowMs:1*60*1000,
-    limmit:5,
-    message:{
-        success:false,
-        message:"too many request .try again some time"
+
+const apiLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000,
+    limit: 200,
+    message: {
+        success: false,
+        message: "Too many requests. Please try again shortly."
     },
-    strandardHeaders:"draft-8",
-    legacyHeaders:false
+    standardHeaders: "draft-8",
+    legacyHeaders: false
 });
-module.exports=ratelimitMiddleware;
+
+const authLimiter = rateLimit({
+    windowMs: 1 * 60 * 1000,
+    limit: 30,
+    message: {
+        success: false,
+        message: "Too many authentication attempts. Please try again in a minute."
+    },
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+});
+
+module.exports = apiLimiter;
+module.exports.authLimiter = authLimiter;

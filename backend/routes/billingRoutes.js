@@ -3,9 +3,15 @@ const router = express.Router();
 const {
     generateBill,
     getMyBills,
-    getAllBills
+    getAllBills,
+    updateBillStatus
 } = require("../controller/billingController");
-router.post("/generate", generateBill);
-router.get("/my-bills", getMyBills);
-router.get("/", getAllBills);
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
+
+router.post("/generate", authMiddleware, generateBill);
+router.get("/my-bills", authMiddleware, getMyBills);
+router.get("/", authMiddleware, roleMiddleware("admin", "operator"), getAllBills);
+router.patch("/:id/status", authMiddleware, roleMiddleware("admin", "operator"), updateBillStatus);
+
 module.exports = router;
